@@ -152,7 +152,31 @@ S.quits.forEach(q=>{const dd=(Date.now()-q.t)/864e5,nx=QM.find(x=>x>dd);if(nx&&n
 const y=add(T,-1),hs=dailies(y).filter(x=>!met(x,y)),r7=rate7();
 if(!S.habits.length)o.push("Zero habits. Bold strategy. Add one, you beautiful disaster.");else if(hs.length&&S.logs.length)o.push(pick(r7>.75?L.missHi:L.miss)(hs.slice(0,2).map(x=>x.name).join(" and ")));
 o.push(pick(r7==null||r7<.4?L.low:r7<.75?L.mid:L.high));return o}
-function say(nx){const c=cands();U.ci=nx?((U.ci||0)+1)%c.length:0;U.msg=c[U.ci]}
+Object.assign(V,{
+chat:["The audience is watching. Somewhere, a sponsor just sighed.","I run the floor. You run the habits. One of us is doing a better job, and it isn’t me.","Viewer count is up. They’re here for the suffering. Give them a comeback arc.","You are a soft, squishy crawler in a very hard dungeon. Build the muscle anyway.","Your future self just sent a message. It said, “please.”","Excuses detected. Rolling for credibility… critical fail.","Procrastination is just fear in sweatpants. Do the thing anyway.","The loot goblins are rooting for you. Mostly for your gold, but still.","Nobody’s coming to do it for you. I checked the manifest.","A small win beats a perfect plan every time. Ask any dead hero with a perfect plan.","Tiny actions. Giant ego deflation. That’s the whole formula.","Boring and consistent beats heroic and exhausted. Boring wins floors.","You’re one entry away from feeling smug. Go get it.","The System sees everything you do. Yes, everything. Yes, that too. Moving on.","Pain is temporary. Mediocre results are forever. Choose, crawler.","Hydrate, you dehydrated gremlin.","If motivation had a face you’d punch it. Good. Do the habit out of spite.","Rest days exist. Quitting days do not. Know the difference, asshole.","Your streak is a pet. Feed it daily or it dies and everyone knows it was you.","Even an all-knowing dungeon AI can’t tap that button for you. Prove me wrong.","Another day, another chance to be slightly less of a disappointment.","Somewhere out there a version of you is already done for the day. Catch up.","The dungeon rewards the consistent and eats the clever. Be consistent.","Today’s motivation brought to you by absolutely nobody. Do it anyway.","I don’t need you to be perfect. I need you to be here. Barely counts. Be here."],
+spotS:["{h} is on a {s}-day run. Don’t you dare blink.","{s} days straight on {h}. I’d say I’m impressed, but I’m contractually obligated to stay smug."],
+spotN:["{h} has barely been touched this week. It’s starting to feel unloved.","Poor {h}. Ignored again. It’s sulking in the corner."],
+spotM:["{h} is your most-logged habit at {n} entries. Clearly the favorite child.","{n} entries on {h}. Obsessed. I respect it."],
+lv:["Level {l}, {x} XP, {r} to go. Move your ass.","{r} XP until level {m}. That’s one good day away."],
+ent:["{n} entries logged so far. Each one a tiny victory over your couch.","{n} entries. The dungeon’s been keeping notes."],
+low2:["Barely a dent in today’s board. Grab one easy habit and get the ball rolling.","Today’s board is mostly empty. Fixable. Start small."],
+mid2:["Past the halfway mark today. Don’t coast now.","Today’s going okay. Finish the stragglers."],
+hi2:["Today’s board is nearly clear. Finish it and I’ll stop pretending not to care.","Almost a perfect day. Don’t trip at the finish line."],
+pm:["Midday check-in: the day’s half gone. How much of it is on the board?","Afternoon slump? Do one tiny habit. Momentum is a bastard."],
+qc:["{q}: the clock keeps running. Every hour is a tiny middle finger to old you.","Day by day on {q}. Quietly becoming someone else."],
+wc:["The scale’s a liar and a coward. Step on it anyway.","Your goal weight isn’t going to hit itself. Log a weigh-in and stay honest."]});
+function extra(){const o=[],hs=S.habits,c=calc(),lv=Math.floor(c.xp/100)+1,hr=new Date().getHours(),t=tgt(T);
+for(let i=0;i<3;i++)o.push(pk("chat"));
+if(hs.length){const st=hs.map(h=>[h,streak(h)]).sort((a,b)=>b[1]-a[1])[0];if(st[1]>=2)o.push(fill(pk("spotS"),{h:st[0].name,s:st[1]}));
+const fr=h=>Math.min(1,wsum(h,T)/(h.wk||1)),lw=[...hs].sort((a,b)=>fr(a)-fr(b))[0];if(lw&&fr(lw)<.5)o.push(fill(pk("spotN"),{h:lw.name}));
+const cnt={};S.logs.forEach(l=>cnt[l.h]=(cnt[l.h]||0)+1);const mh=hs.map(h=>[h,cnt[h.id]||0]).sort((a,b)=>b[1]-a[1])[0];if(mh[1]>=5)o.push(fill(pk("spotM"),{h:mh[0].name,n:mh[1]}))}
+o.push(fill(pk("lv"),{l:lv,x:c.xp,r:100-c.xp%100,m:lv+1}));if(S.logs.length>=3)o.push(fill(pk("ent"),{n:S.logs.length}));
+o.push(pk(t.pct<30?"low2":t.pct<75?"mid2":"hi2"));if(hr>=12&&hr<17)o.push(pk("pm"));
+if(S.quits.length)o.push(fill(pk("qc"),{q:pick(S.quits).name}));if(S.weight.goal)o.push(pk("wc"));return o}
+let lastMsg="";
+function say(){const c=[...new Set(cands().concat(extra()))].filter(x=>x!=lastMsg),top=c.slice(0,4),src=Math.random()<.5&&top.length?top:c;
+U.msg=src[Math.floor(Math.random()*src.length)]||"The System is speechless. Log something.";lastMsg=U.msg;U.mt=Date.now()}
+setInterval(()=>{if(U.tab=="today"&&!document.hidden&&!document.querySelector("#modal.open,.hc.drag")&&Date.now()-(U.mt||0)>60000){say();render()}},20000);
 setTimeout(()=>{const hr=new Date().getHours(),n=S.habits.filter(x=>x.sched=="daily"&&!met(x,T)).length;if(n&&hr<11)toast("Good morning",fill(pk("morning"),{n}),"☀️","◉ THE SYSTEM");else if(n&&hr>=20)toast("Evening check",fill(pk("evening"),{n}),"🌙","◉ THE SYSTEM")},700);
 function toast(t,b,i,hd){const e=document.createElement("div");e.className="toast";e.innerHTML=`<i>${i}</i><div><small>${hd||"NEW ACHIEVEMENT!"}</small><b>${esc(t)}</b><p>${esc(b)}</p></div>`;$("#toasts").append(e);setTimeout(()=>e.remove(),5200)}
 function mut(fn){const b=calc();fn();save();const a=calc(),nw=a.ach.filter(x=>!b.ach.some(y=>y.id==x.id)),dx=a.xp-b.xp;
@@ -169,16 +193,20 @@ const sub=`${esc(h.label||"No label")} · ${w?`${ws}/${h.wk}${ck?"×":" "+u} thi
 const ctl=ck?`<button class="ck ${a?"on":""}" data-a="chk" data-id="${h.id}" style="${a?`background:${h.color}`:""}">${a?"✓":""}</button>`:"";
 const qs=ck?"":`<div class="row wrap" style="margin-top:8px">${(h.quick.includes(1)?h.quick:[1,...h.quick]).map(n=>`<button class="q" data-a="qa" data-id="${h.id}" data-n="${n}">+${n}</button>`).join("")}<button class="q n" data-a="qa" data-id="${h.id}" data-n="-1">−1</button><button class="q" data-a="cust" data-id="${h.id}">✎ Custom</button></div>`;
 return `<div class="hc" data-id="${h.id}"><div class="row"><span class="grip">⋮⋮</span><div class="ic" style="background:${h.color}33">${esc(h.emoji)}</div><div class="mid" data-a="edit" data-id="${h.id}"><b>${esc(h.name)}</b><small>${sub}</small></div>${ctl}</div><div class="bar"><i style="width:${p}%;background:${h.color}"></i></div>${qs}</div>`}
+function tgt(d){const el=((D(d).getDay()+6)%7)+1;let dn=0,part=0,sum=0;
+S.habits.forEach(h=>{let f;if(h.sched=="weekly"){const w=wsum(h,d),need=h.wk*(el-1)/7;f=w>=h.wk||need<=0||w>=need?1:Math.min(1,w/need);if(amt(h,d)>0)f=1;if(f>=1)dn++}
+else{f=Math.min(1,amt(h,d)/(h.type=="check"?1:h.target));if(f>=1)dn++}if(f>0&&f<1)part++;sum+=f});
+return{dn,part,pct:S.habits.length?Math.round(sum/S.habits.length*100):0}}
 function vToday(){const d=U.sel,m=mon(d),labels=[...new Set(S.habits.map(h=>h.label).filter(Boolean))],c=calc();
-const list=S.habits.filter(h=>U.flt=="all"||(U.flt=="daily"||U.flt=="weekly"?h.sched==U.flt:h.label==U.flt)),dn=S.habits.filter(h=>met(h,d)).length,tot=S.habits.length;
-if(!U.msg)say();
+const list=S.habits.filter(h=>U.flt=="all"||(U.flt=="daily"||U.flt=="weekly"?h.sched==U.flt:h.label==U.flt)),T2=tgt(d),dn=T2.dn,tot=S.habits.length;
+if(!U.msg||Date.now()-(U.mt||0)>30000)say();
 const days="MTWTFSS".split("").map((l,i)=>{const x=add(m,i),r=dayRate(x);return `<div class="day ${x==d?"on":""} ${r===1?"ok":""}" data-a="sel" data-d="${x}">${l}<b>${D(x).getDate()}</b></div>`}).join("");
 const chip=(k,l)=>`<button class="chip ${U.flt==k?"on":""}" data-a="flt" data-k="${esc(k)}">${esc(l)}</button>`,lv=lvl(c.xp);
 return `<div class="row"><div><h1>${d==T?"Today":D(d).toLocaleDateString(undefined,{weekday:"long"})}</h1><small>${D(d).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</small></div><span class="sp"></span><span class="lvl">⚔️ LV ${lv} ${LT(lv)} · ${c.xp} XP</span><button class="chip" data-a="settings">⚙${window.SYNC?" "+SYNC.icon():""}</button></div>
 <div class="bar"><i style="width:${c.xp%100}%"></i></div><small>${c.xp%100}/100 XP to next level</small>
 <div class="row" style="margin-top:8px"><button class="chip" data-a="wk" data-n="-7">‹</button><div class="week sp">${days}</div><button class="chip" data-a="wk" data-n="7">›</button></div>
 <div class="sys" data-a="say"><small>◉ THE SYSTEM</small><p>${esc(U.msg)}</p></div>
-<div class="ring">${ring(tot?dn/tot:0,"var(--ac)")}<div><b style="font-size:18px">${dn} of ${tot} on target</b><br><small>Tap the card above for another word from your host.</small></div></div>
+<div class="ring">${ring(T2.pct/100,"var(--ac)")}<div><b style="font-size:18px">${dn} of ${tot} on target</b><br><small>${T2.pct}% of today’s progress · ${T2.part} in progress<br>Weekly habits count when you’re on pace or logged today.</small></div></div>
 <div class="chips">${chip("all","All")}${chip("daily","Daily")}${chip("weekly","Weekly")}${labels.map(l=>chip(l,"#"+l)).join("")}</div>
 <div id="list">${list.map(hcard).join("")||`<div class="card mut">Nothing here. Hit + to add a habit.</div>`}</div><small>Drag a card (mouse) or the ⋮⋮ grip (touch) to reorder · tap a name to edit</small><button class="fab" data-a="edit">+</button>`}
 function vLog(){const ls=[...S.logs].sort((a,b)=>b.t-a.t||(a.d<b.d?1:-1)).slice(0,120);
