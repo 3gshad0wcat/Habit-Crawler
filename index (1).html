@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6c5ce7"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Crawler">
+<title>Habit Crawler</title>
+<style>
+:root{--bg:#f4f3fb;--card:#fff;--tx:#23213a;--mut:#8b89a3;--ac:#6c5ce7;--line:#ebe9f6;--sys:#1d1428;--gold:#ffd66b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13121b;--card:#1f1e2b;--tx:#f0eefb;--mut:#9a98b5;--line:#2c2a3c;--sys:#0b0710;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13121b;--card:#1f1e2b;--tx:#f0eefb;--mut:#9a98b5;--line:#2c2a3c;--sys:#0b0710;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:96px}
+#app{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0}h2{font-size:17px;margin:14px 0 6px}small,.mut{color:var(--mut)}p{margin:6px 0}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}.wrap{flex-wrap:wrap}
+.lvl{background:var(--card);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.week{display:flex;gap:6px;margin:12px 0}
+.day{flex:1;text-align:center;padding:8px 0;border-radius:16px;background:var(--card);cursor:pointer;font-size:12px;color:var(--mut)}
+.day b{display:block;font-size:16px;color:var(--tx)}.day.on{background:var(--ac)}.day.on,.day.on b{color:#fff}.day.ok:not(.on){box-shadow:inset 0 -3px #2ecc71}
+.sys{background:var(--sys);color:#f3e9ff;border:1px solid #ff4d6d55;border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 0 18px #ff4d6d22;cursor:pointer}
+.sys small{color:#ff6b88;letter-spacing:.14em;font-weight:700;font-size:11px}.sys p{margin:6px 0 0}
+.ring{background:var(--card);border-radius:20px;padding:14px;display:flex;gap:14px;align-items:center;margin:10px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{border:0;background:var(--card);color:var(--tx);padding:7px 14px;border-radius:99px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}.chip.on{background:var(--ac);color:#fff}
+.hc{background:var(--card);border-radius:20px;padding:12px;margin:8px 0}.hc.mouse{cursor:grab}
+.hc.drag{opacity:.6;box-shadow:0 8px 24px #0004;transform:scale(1.02)}
+.grip{touch-action:none;cursor:grab;color:var(--mut);padding:6px 2px;user-select:none}
+.ic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:22px;flex:none}
+.mid{flex:1;min-width:0;cursor:pointer}.mid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);background:none;font-size:20px;color:#fff;cursor:pointer}.ck.on{border:0}
+.q{border:0;background:var(--line);color:var(--tx);border-radius:99px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer}.q.n{color:#e74c3c}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--ac)}
+.card{background:var(--card);border-radius:20px;padding:14px;margin:10px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.nav button{flex:1;max-width:90px;border:0;background:none;color:var(--mut);font:inherit;font-size:10px;padding:3px;cursor:pointer}.nav button span{display:block;font-size:20px}.nav button.on{color:var(--ac);font-weight:700}
+.fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 6px 18px #6c5ce766;cursor:pointer}
+.btn{border:0;background:var(--ac);color:#fff;border-radius:14px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}.btn.g{background:var(--line);color:var(--tx)}.btn.r{background:#e74c3c}
+input,select,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+label{font-size:12px;color:var(--mut)}
+#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.open{display:flex}#modal>div{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px;max-height:90vh;overflow:auto}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.sw i{width:30px;height:30px;border-radius:50%;cursor:pointer}.sw i.on{outline:3px solid var(--tx);outline-offset:2px}
+#toasts{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{display:flex;gap:12px;background:var(--sys);color:#fff;border:2px solid var(--gold);border-radius:18px;padding:12px 16px;max-width:92%;box-shadow:0 0 28px #ffd66b55;animation:pop .35s}
+.toast i{font-size:30px;font-style:normal}.toast small{color:var(--gold);font-weight:700;letter-spacing:.1em}.toast p{margin:2px 0 0;font-size:13px}
+@keyframes pop{from{transform:translateY(-30px) scale(.9);opacity:0}}
+.big{font-size:32px;font-weight:800}.heat{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}.heat i{width:13px;height:13px;border-radius:4px}
+.lg{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.lg:last-child{border:0}
+textarea{min-height:90px;font-size:12px}
+</style></head><body>
+<div id="toasts"></div><div id="app"></div><div id="modal"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" onerror="void 0"></script>
+<script src="sync.js"></script>
+<script>
+const $=s=>document.querySelector(s),K="habit-crawler-v2";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),dk=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const D=s=>{const[a,b,c]=s.split("-");return new Date(a,b-1,c)},add=(d,n)=>{const x=D(d);x.setDate(x.getDate()+n);return dk(x)};
+const today=()=>dk(new Date),mon=d=>add(d,-((D(d).getDay()+6)%7)),pick=a=>a[Math.floor(Math.random()*a.length)],uid=()=>Math.random().toString(36).slice(2,9);
+const COL=["#6c5ce7","#e17055","#00b894","#0984e3","#e84393","#fdcb6e","#00cec9","#d63031"],T=today();
+const dq=(t,u)=>t<10?[1,2,5]:[5,10,25];
+function fresh(){const h=(id,name,emoji,color,label,sched,type,unit,target,wk,quick)=>({id,name,emoji,color,label,sched,type,unit,target,wk,xp:10,quick,made:T});
+return{habits:[h("h1","Drink water","💧",COL[3],"Health","daily","counter","oz",80,560,[8,16,24]),h("h2","Walk","🚶",COL[2],"Fitness","daily","check","",1,7,[]),h("h3","Read","📖",COL[0],"Mind","daily","counter","pages",10,70,[5,10,20]),h("h4","Hit the gym","🏋️",COL[1],"Fitness","weekly","check","",1,3,[])],logs:[],quits:[],weight:{unit:"lb",start:null,goal:null,entries:[]}}}
+function mig(o){return{habits:o.habits.map(h=>({id:h.id,name:h.name,emoji:h.emoji,color:h.color,label:h.label,sched:h.freq,type:h.counter?"counter":"check",unit:h.unit,target:h.freq=="weekly"?1:h.target,wk:h.freq=="weekly"?h.target:h.target*7,xp:10,quick:h.counter?dq(h.target):[],made:h.made})),
+logs:Object.entries(o.logs||{}).flatMap(([h,m])=>Object.entries(m).filter(e=>e[1]>0).map(([d,a])=>({id:uid(),h,d,a,note:"",t:Date.parse(d)}))),
+quits:(o.quits||[]).map(x=>({id:x.id,name:x.name,emoji:x.emoji,t:x.start,cost:x.cost||0,per:"day",slips:Array.from({length:x.slips||0},()=>({t:0})),best:x.best||0})),
+weight:{unit:o.weight.unit,start:o.weight.start,goal:o.weight.goal,entries:o.weight.entries.map(e=>({d:e.d,v:e.w}))}}}
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S)try{const o=JSON.parse(localStorage.getItem("habit-crawler-v1"));if(o&&o.habits)S=mig(o)}catch(e){}
+S=S||fresh();S.del=S.del||[];S.mt=S.mt||0;let lastIds=new Set(S.logs.map(l=>l.id));
+const U={tab:"today",sel:T,flt:"all",rng:30,msg:null};
+const save=()=>{S.del=S.del||[];const cur=new Set(S.logs.map(l=>l.id));lastIds.forEach(id=>{if(!cur.has(id))S.del.push(id)});lastIds=cur;if(S.del.length>3000)S.del=S.del.slice(-3000);S.mt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}window.SYNC&&SYNC.push()};
+/* ---- math ---- */
+const amt=(h,d)=>S.logs.reduce((n,l)=>l.h==h.id&&l.d==d?n+l.a:n,0);
+const wsum=(h,d)=>{const m=mon(d),e=add(m,6);return S.logs.reduce((n,l)=>l.h==h.id&&l.d>=m&&l.d<=e?n+l.a:n,0)};
+const met=(h,d)=>h.sched=="weekly"?wsum(h,d)>=h.wk:amt(h,d)>=(h.type=="check"?1:h.target);
+function streak(h){let n=0,d=T,w=h.sched=="weekly",s=w?7:1;if(w)d=mon(T);if(!met(h,d))d=add(d,-s);while(n<500&&met(h,d)){n++;d=add(d,-s)}return n}
+let _sk=null,_sm={};function st(h){const k=S.logs.length+":"+S.mt;if(_sk!=k){_sk=k;_sm={};S.logs.forEach(l=>{if(l.a>0&&(!_sm[l.h]||l.d<_sm[l.h]))_sm[l.h]=l.d})}return _sm[h.id]||T}
+const dailies=d=>S.habits.filter(h=>h.sched=="daily"&&st(h)<=d),dayRate=d=>{const a=dailies(d);return a.length?a.filter(h=>met(h,d)).length/a.length:null};
+const rate7=()=>{let s=0,n=0;for(let i=1;i<=7;i++){const r=dayRate(add(T,-i));if(r!=null){s+=r;n++}}return n?s/n:null};
+const MI=[3,7,14,30,60,100],MB=[15,40,80,150,300,500],MW=[2,4,8,12],QM=[1,3,7,14,30,60,90,180,365],TI=["🥉","🥈","🥇","🌌","🌌","🌌"];
+const money=q=>{const dd=(Date.now()-q.t)/864e5,r=(+q.cost||0)/({day:1,week:7,month:30.44}[q.per]||1);return dd*r};
+function wprog(){const w=S.weight,e=[...w.entries].sort((a,b)=>a.d<b.d?-1:1),c=e.length?e[e.length-1].v:null;return w.start&&w.goal&&c!=null?Math.max(0,Math.min(1,(c-w.start)/(w.goal-w.start))):0}
+/* ---- rewards derived from the log: remove an entry and its rewards go with it ---- */
+function calc(){let xp=0;const ach=[],A=(id,title,desc,icon,date)=>ach.push({id,title,desc,icon,date}),ds=[...new Set(S.logs.map(l=>l.d))].sort();
+if(ds.length)A("first","First Blood","First entry logged. Don’t make it your last.","🩸",ds[0]);
+S.habits.forEach(h=>{const w=h.sched=="weekly",pts=w?[...new Set(ds.filter(d=>met(h,d)).map(mon))].sort():ds.filter(d=>met(h,d));xp+=pts.length*h.xp*(w?2:1)+(w?ds.filter(d=>amt(h,d)>0).length*Math.max(1,Math.round(h.xp/2)):0);
+const M=w?MW:MI;let run=0,prev=null;pts.forEach(d=>{run=prev&&add(prev,w?7:1)==d?run+1:1;prev=d;const k=M.indexOf(run);if(k>=0){xp+=MB[k];A("s"+h.id+run,run+(w?"-Week":"-Day")+" Streak",h.name+" · +"+MB[k]+" XP",TI[k],d)}})});
+let pf=0;ds.forEach(d=>{const a=dailies(d);if(a.length&&a.every(h=>met(h,d))){pf++;xp+=25;if(pf==1)A("pf1","Floor Cleared","Every daily habit done in one day. Smug yet?","🏆",d);if(pf==7)A("pf7","Seven Floors Deep","Seven perfect days. Fuck, you’re annoying.","👑",d)}});
+S.quits.forEach(q=>{const cur=(Date.now()-q.t)/864e5,b=Math.max(q.best||0,cur*864e5)/864e5;QM.forEach((n,i)=>{if(b>=n){xp+=n*2;A("q"+q.id+n,n+" Days Free",q.name+" · +"+n*2+" XP",TI[Math.min(5,i>>1)],cur>=n?dk(new Date(q.t+n*864e5)):"earlier run")}})});
+const p=wprog();[.25,.5,.75,1].forEach(x=>{if(p>=x){xp+=40;A("w"+x,Math.round(x*100)+"% To Goal","Body weight milestone. +40 XP","⚖️","logged")}});
+return{xp,ach}}
+const lvl=x=>Math.floor(x/100)+1,LT=n=>n<3?"Rookie":n<5?"Delver":n<8?"Survivor":n<12?"Champion":"Legend";
+/* ---- The System ---- */
+const L={ach:["Look Who Showed The Fuck Up","Adulting, Barely","Marginally Less Pathetic","Dopamine Delivery Confirmed","Gold Star, Dumbass","Competence Detected"],
+box:["a coupon for one (1) smug nap","a tiny trophy shaped like your better judgment","bragging rights over past-you, that lazy shit","XP and the audience’s grudging respect","a slightly nicer ass in the long run"],
+rev:["Entry deleted, rewards repossessed. Cheating’s a hell of a drug, asshole.","You erased it. The System remembers the XP you stole. It’s gone now.","Revoked. If you’re gonna lie to yourself, at least do it for more points."],
+miss:[n=>`You skipped ${n} yesterday. Bold. Stupid, but bold.`,n=>`${n} didn’t happen. Your streak died screaming and you watched.`,n=>`Yesterday: ${n}. Result: nothing. A houseplant has better follow-through.`,n=>`${n} got ghosted. Real classy, you flaky sack of shit.`],
+missHi:[n=>`One slip on ${n}. Fine. You’ve earned a pass, but don’t make it a lifestyle.`],
+low:["Your last week looked like a crime scene. Pick ONE habit and do it, fucknugget.","The audience is betting on when you quit. Ruin their night."],
+mid:["Not terrible. Not great. Mediocre as fuck, but trending the right way.","Halfway competent. The viewers are intrigued. Don’t blow it."],
+high:["Look at you, competent and shit. Keep this up and I might start liking you.","Consistency detected. Suspicious. Carry on."],
+all:["Every box checked. I’m required to say “good job,” so: good job. Don’t let it go to your head.","Floor cleared. The audience, against all odds, is impressed."],
+slip:["You slipped. Streak’s dead, the crowd’s eating popcorn. The history stays; the clock restarts. Move.","Well, fuck. Day zero. Shame is free, so use it, then get back up."],
+q:["Hour one. Everyone’s a hero in hour one.","Early days. Cravings are lying to you. They’re shitty liars.","Real distance now. Your lungs, wallet and dignity are quietly recovering.","Disturbingly impressive. Even the loot goblins are quiet."],
+up:["Wrong direction, champ. Even the buffet’s embarrassed for you."],dn:["Right direction. The audience grudgingly approves."]};
+function say(){const hs=dailies(add(T,-1)).filter(h=>!met(h,add(T,-1))),r=rate7();let m;
+if(!S.habits.length)m="Zero habits. Bold strategy. Add one, you beautiful disaster.";
+else if(dailies(T).length&&dayRate(T)===1)m=pick(L.all);
+else if(hs.length&&S.logs.length)m=pick(r>.75?L.missHi:L.miss)(hs.slice(0,2).map(h=>h.name).join(" and "));
+else m=pick(r==null||r<.4?L.low:r<.75?L.mid:L.high);U.msg=m}
+/* ---- expanded scripted voice: context-aware, no repeats until a pool is used up ---- */
+const V={
+done:["{h} done. Look at you, a functioning adult. Allegedly.","{h} complete. I’d be proud if I had a heart. I have a loot-box budget instead.","{h}: crushed. Don’t get cocky. Get consistent.","Another one down. {h} never stood a chance against your spite.","Fuck yeah, {h}. The audience threw a single soggy sock of approval."],
+part:["{n} of {t} on {h}. Halfway to not being a disappointment.","Past the halfway mark on {h}. Finish it, quitter.","{h} is getting there. So are you, apparently. Don’t stop now."],
+late:["Logging {h} at {c}? Go to bed, you gremlin.","{c} and you’re still grinding {h}. Dedication or a drinking problem. Both are on brand."],
+early:["Up before the sun doing {h}. Insufferable. Impressive. Mostly insufferable.","{c} and already on {h}. Who hurt you? Keep going."],
+pr:["New personal best on {h}: {n} in one day. Do it again and I’ll call it a trend.","Record on {h}. The odds-makers are weeping into their drinks."],
+back:["Back after {d} days. The dungeon missed you. I didn’t. (I did.)","{d} days gone, and now {h}? Fine. Redemption starts with one entry."],
+miss3:["{h}: {d} days skipped in a row. That’s not a slip, that’s a lifestyle. Fix it today.","{d} days without {h}. The streak is dead and the vultures are circling."],
+risk:["Your {s}-day {h} streak dies at midnight. Move your ass.","{s} days of {h} and you’re gonna let it die tonight? Do the thing."],
+wkday:["Every {w} you ghost {h}. {n} times now. I can set my watch by your bullshit.","{h} on {w}s: skipped {n} times. Pattern recognized. Break it, genius."],
+morning:["Morning, crawler. {n} habits on the board. Try not to waste the day.","Rise and shine, meat sack. {n} habits aren’t going to do themselves."],
+evening:["{n} habits still undone and the day is almost dead. Choose violence or shame.","Evening check: {n} left on the board. Tick tock, dipshit."],
+late2:["Nearly midnight and {h} is still undone. Last call, champ."],
+wknd:["Weekend slump detected. The couch has claimed another victim.","The weekend’s a dungeon floor too. The couch is not a boss you get XP for beating."],
+up:["Completion is up {p} points on last week. Competence is contagious, apparently.","Up {p} points week over week. I’m almost proud. Almost."],
+dn:["Down {p} points from last week. Gravity’s winning. Fight it.","{p} points worse than last week. Reverse it before it becomes a personality."],
+wgt:["No weigh-in for {d} days. The scale isn’t going to bite you.","{d} days since you weighed in. Avoidance isn’t a strategy, it’s a hobby."],
+qn:["{q} hits {n} days soon. Do not fuck this up now.","So close on {q}: next milestone in under a day. Don’t you dare."]};
+const BAG={};
+function pk(k){const a=V[k];if(!BAG[k]||!BAG[k].length)BAG[k]=[...a].sort(()=>Math.random()-.5);return BAG[k].pop()}
+const fill=(s,c)=>s.replace(/\{(\w)\}/g,(_,k)=>c[k]??""),clock=()=>new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+function react(h,d,a){if(a<0||d!=T)return null;const hr=new Date().getHours(),b=amt(h,d),n=b+a,need=h.type=="check"?1:h.target,c={h:h.name,n,t:need,c:clock()};
+const ls=S.logs.filter(l=>l.h==h.id&&l.a>0).map(l=>l.d).sort(),la=ls.length?ls[ls.length-1]:null,gap=la?Math.round((D(T)-D(la))/864e5):0;
+if(la&&gap>=3){c.d=gap;return fill(pk("back"),c)}
+const best=Math.max(0,...[...new Set(S.logs.filter(l=>l.h==h.id&&l.d<T).map(l=>l.d))].map(x=>amt(h,x)));
+if(h.type=="counter"&&best>0&&b<=best&&n>best)return fill(pk("pr"),c);
+if(h.sched=="daily"&&b<need&&n>=need)return fill(pk("done"),c);
+if(h.type=="counter"&&h.sched=="daily"&&b<need/2&&n>=need/2&&n<need)return fill(pk("part"),c);
+if(hr<5||hr>=23)return fill(pk("late"),c);if(hr>=5&&hr<7)return fill(pk("early"),c);return null}
+function cands(){const o=[],hr=new Date().getHours(),wd=new Date().toLocaleDateString(undefined,{weekday:"long"}),ds=dailies(T),left=ds.filter(x=>!met(x,T)),push=(k,c)=>o.push(fill(pk(k),c));
+S.habits.filter(x=>x.sched=="daily").forEach(x=>{let r=0,d=add(T,-1);while(r<30&&d>=st(x)&&!met(x,d)){r++;d=add(d,-1)}if(r>=3&&!o.some(l=>l.includes(x.name)))push("miss3",{h:x.name,d:r})});
+left.filter(x=>streak(x)>=3&&hr>=17).slice(0,1).forEach(x=>push("risk",{h:x.name,s:streak(x)}));
+let bw=null;S.habits.filter(x=>x.sched=="daily").forEach(x=>{const c={};for(let i=1;i<=56;i++){const d=add(T,-i);if(d<st(x))break;if(!met(x,d)){const w=D(d).toLocaleDateString(undefined,{weekday:"long"});c[w]=(c[w]||0)+1}}const m=Object.entries(c).sort((p,q)=>q[1]-p[1])[0];if(m&&m[1]>=3&&(!bw||m[1]>bw.n))bw={h:x.name,w:m[0],n:m[1]}});
+if(bw)push("wkday",bw);
+if(ds.length&&!left.length)o.push(pick(L.all));else{if(hr<11&&!S.logs.some(l=>l.d==T)&&left.length)push("morning",{n:left.length});if(hr>=20&&left.length)push("evening",{n:left.length});if(hr>=22&&left[0])push("late2",{h:left[0].name})}
+if(["Saturday","Sunday"].includes(wd)&&ds.length&&dayRate(T)<.5)push("wknd",{});
+const aw=m=>{let s=0,n=0;for(let i=0;i<7;i++){const d=add(m,i);if(d>=T)break;const r=dayRate(d);if(r!=null){s+=r;n++}}return n?[s/n,n]:null},cw=aw(mon(T)),pw=aw(add(mon(T),-7));
+if(cw&&pw&&cw[1]>=2){const p=Math.round((cw[0]-pw[0])*100);if(p>=10)push("up",{p});else if(p<=-10)push("dn",{p:-p})}
+const we=S.weight.entries;if(S.weight.goal&&we.length){const last=we.map(x=>x.d).sort().pop(),g=Math.round((D(T)-D(last))/864e5);if(g>=7)push("wgt",{d:g})}
+S.quits.forEach(q=>{const dd=(Date.now()-q.t)/864e5,nx=QM.find(x=>x>dd);if(nx&&nx-dd<1)push("qn",{q:q.name,n:nx})});
+const y=add(T,-1),hs=dailies(y).filter(x=>!met(x,y)),r7=rate7();
+if(!S.habits.length)o.push("Zero habits. Bold strategy. Add one, you beautiful disaster.");else if(hs.length&&S.logs.length)o.push(pick(r7>.75?L.missHi:L.miss)(hs.slice(0,2).map(x=>x.name).join(" and ")));
+o.push(pick(r7==null||r7<.4?L.low:r7<.75?L.mid:L.high));return o}
+Object.assign(V,{
+chat:["The audience is watching. Somewhere, a sponsor just sighed.","I run the floor. You run the habits. One of us is doing a better job, and it isn’t me.","Viewer count is up. They’re here for the suffering. Give them a comeback arc.","You are a soft, squishy crawler in a very hard dungeon. Build the muscle anyway.","Your future self just sent a message. It said, “please.”","Excuses detected. Rolling for credibility… critical fail.","Procrastination is just fear in sweatpants. Do the thing anyway.","The loot goblins are rooting for you. Mostly for your gold, but still.","Nobody’s coming to do it for you. I checked the manifest.","A small win beats a perfect plan every time. Ask any dead hero with a perfect plan.","Tiny actions. Giant ego deflation. That’s the whole formula.","Boring and consistent beats heroic and exhausted. Boring wins floors.","You’re one entry away from feeling smug. Go get it.","The System sees everything you do. Yes, everything. Yes, that too. Moving on.","Pain is temporary. Mediocre results are forever. Choose, crawler.","Hydrate, you dehydrated gremlin.","If motivation had a face you’d punch it. Good. Do the habit out of spite.","Rest days exist. Quitting days do not. Know the difference, asshole.","Your streak is a pet. Feed it daily or it dies and everyone knows it was you.","Even an all-knowing dungeon AI can’t tap that button for you. Prove me wrong.","Another day, another chance to be slightly less of a disappointment.","Somewhere out there a version of you is already done for the day. Catch up.","The dungeon rewards the consistent and eats the clever. Be consistent.","Today’s motivation brought to you by absolutely nobody. Do it anyway.","I don’t need you to be perfect. I need you to be here. Barely counts. Be here."],
+spotS:["{h} is on a {s}-day run. Don’t you dare blink.","{s} days straight on {h}. I’d say I’m impressed, but I’m contractually obligated to stay smug."],
+spotN:["{h} has barely been touched this week. It’s starting to feel unloved.","Poor {h}. Ignored again. It’s sulking in the corner."],
+spotM:["{h} is your most-logged habit at {n} entries. Clearly the favorite child.","{n} entries on {h}. Obsessed. I respect it."],
+lv:["Level {l}, {x} XP, {r} to go. Move your ass.","{r} XP until level {m}. That’s one good day away."],
+ent:["{n} entries logged so far. Each one a tiny victory over your couch.","{n} entries. The dungeon’s been keeping notes."],
+low2:["Barely a dent in today’s board. Grab one easy habit and get the ball rolling.","Today’s board is mostly empty. Fixable. Start small."],
+mid2:["Past the halfway mark today. Don’t coast now.","Today’s going okay. Finish the stragglers."],
+hi2:["Today’s board is nearly clear. Finish it and I’ll stop pretending not to care.","Almost a perfect day. Don’t trip at the finish line."],
+pm:["Midday check-in: the day’s half gone. How much of it is on the board?","Afternoon slump? Do one tiny habit. Momentum is a bastard."],
+qc:["{q}: the clock keeps running. Every hour is a tiny middle finger to old you.","Day by day on {q}. Quietly becoming someone else."],
+wc:["The scale’s a liar and a coward. Step on it anyway.","Your goal weight isn’t going to hit itself. Log a weigh-in and stay honest."]});
+function extra(){const o=[],hs=S.habits,c=calc(),lv=Math.floor(c.xp/100)+1,hr=new Date().getHours(),t=tgt(T);
+for(let i=0;i<3;i++)o.push(pk("chat"));
+if(hs.length){const st=hs.map(h=>[h,streak(h)]).sort((a,b)=>b[1]-a[1])[0];if(st[1]>=2)o.push(fill(pk("spotS"),{h:st[0].name,s:st[1]}));
+const fr=h=>Math.min(1,wsum(h,T)/(h.wk||1)),lw=[...hs].sort((a,b)=>fr(a)-fr(b))[0];if(lw&&fr(lw)<.5)o.push(fill(pk("spotN"),{h:lw.name}));
+const cnt={};S.logs.forEach(l=>cnt[l.h]=(cnt[l.h]||0)+1);const mh=hs.map(h=>[h,cnt[h.id]||0]).sort((a,b)=>b[1]-a[1])[0];if(mh[1]>=5)o.push(fill(pk("spotM"),{h:mh[0].name,n:mh[1]}))}
+o.push(fill(pk("lv"),{l:lv,x:c.xp,r:100-c.xp%100,m:lv+1}));if(S.logs.length>=3)o.push(fill(pk("ent"),{n:S.logs.length}));
+o.push(pk(t.pct<30?"low2":t.pct<75?"mid2":"hi2"));if(hr>=12&&hr<17)o.push(pk("pm"));
+if(S.quits.length)o.push(fill(pk("qc"),{q:pick(S.quits).name}));if(S.weight.goal)o.push(pk("wc"));return o}
+let lastMsg="";
+function say(){const c=[...new Set(cands().concat(extra()))].filter(x=>x!=lastMsg),top=c.slice(0,4),src=Math.random()<.5&&top.length?top:c;
+U.msg=src[Math.floor(Math.random()*src.length)]||"The System is speechless. Log something.";lastMsg=U.msg;U.mt=Date.now()}
+setInterval(()=>{if(U.tab=="today"&&!document.hidden&&!document.querySelector("#modal.open,.hc.drag")&&Date.now()-(U.mt||0)>60000){say();render()}},20000);
+setTimeout(()=>{const hr=new Date().getHours(),n=S.habits.filter(x=>x.sched=="daily"&&!met(x,T)).length;if(n&&hr<11)toast("Good morning",fill(pk("morning"),{n}),"☀️","◉ THE SYSTEM");else if(n&&hr>=20)toast("Evening check",fill(pk("evening"),{n}),"🌙","◉ THE SYSTEM")},700);
+function toast(t,b,i,hd){const e=document.createElement("div");e.className="toast";e.innerHTML=`<i>${i}</i><div><small>${hd||"NEW ACHIEVEMENT!"}</small><b>${esc(t)}</b><p>${esc(b)}</p></div>`;$("#toasts").append(e);setTimeout(()=>e.remove(),5200)}
+function mut(fn){const b=calc();fn();save();const a=calc(),nw=a.ach.filter(x=>!b.ach.some(y=>y.id==x.id)),dx=a.xp-b.xp;
+nw.slice(0,3).forEach(x=>toast(x.title,x.desc.replace(/ · \+\d+ XP/,"")+` · +${dx} XP`,x.icon));
+if(dx>0&&!nw.length)toast(pick(L.ach),(U.rx||pick(L.box))+` · +${dx} XP`,dx>=40?"🥇":dx>=20?"🥈":"🥉");
+if(dx<0)toast("Rewards Revoked",pick(L.rev),"🧾");if(U.rx&&dx<=0)toast("The System",U.rx,"◉","◉ THE SYSTEM");U.msg=U.rx||null;U.rx=null;render()}
+const H=id=>S.habits.find(x=>x.id==id);
+function addLog(h,d,a,note=""){if(!a)return;if(a<0){a=-Math.min(-a,Math.max(0,amt(h,d)));if(!a)return}U.rx=react(h,d,a);mut(()=>S.logs.push({id:uid(),h:h.id,d,a,note,t:Date.now()}))}
+/* ---- views ---- */
+const ring=(p,c)=>`<svg width="64" height="64" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${p*94.2} 94.2" transform="rotate(-90 18 18)"/></svg>`;
+function hcard(h){const d=U.sel,s=streak(h),w=h.sched=="weekly",a=amt(h,d),ws=wsum(h,d),ck=h.type=="check",u=esc(h.unit);
+const p=Math.min(100,(w?ws/h.wk:a/(ck?1:h.target))*100);
+const sub=`${esc(h.label||"No label")} · ${w?`${ws}/${h.wk}${ck?"×":" "+u} this week`:ck?"Daily":`${a}/${h.target} ${u} today · wk ${ws}/${h.wk}`}${s?` · 🔥${s}`:""}`;
+const ctl=ck?`<button class="ck ${a?"on":""}" data-a="chk" data-id="${h.id}" style="${a?`background:${h.color}`:""}">${a?"✓":""}</button>`:"";
+const qs=ck?"":`<div class="row wrap" style="margin-top:8px">${(h.quick.includes(1)?h.quick:[1,...h.quick]).map(n=>`<button class="q" data-a="qa" data-id="${h.id}" data-n="${n}">+${n}</button>`).join("")}<button class="q n" data-a="qa" data-id="${h.id}" data-n="-1">−1</button><button class="q" data-a="cust" data-id="${h.id}">✎ Custom</button></div>`;
+return `<div class="hc" data-id="${h.id}"><div class="row"><span class="grip">⋮⋮</span><div class="ic" style="background:${h.color}33">${esc(h.emoji)}</div><div class="mid" data-a="edit" data-id="${h.id}"><b>${esc(h.name)}</b><small>${sub}</small></div>${ctl}</div><div class="bar"><i style="width:${p}%;background:${h.color}"></i></div>${qs}</div>`}
+function tgt(d){let dn=0,part=0,sum=0,tot=0,wm=0,wt=0;
+S.habits.forEach(h=>{if(h.sched=="weekly"){wt++;if(wsum(h,d)>=h.wk)wm++;return}tot++;const f=Math.min(1,amt(h,d)/(h.type=="check"?1:h.target));if(f>=1)dn++;else if(f>0)part++;sum+=f});
+return{dn,tot,part,wm,wt,pct:tot?Math.round(sum/tot*100):0}}
+function vToday(){const d=U.sel,m=mon(d),labels=[...new Set(S.habits.map(h=>h.label).filter(Boolean))],c=calc();
+const list=S.habits.filter(h=>U.flt=="all"||(U.flt=="daily"||U.flt=="weekly"?h.sched==U.flt:h.label==U.flt)),T2=tgt(d),dn=T2.dn,tot=S.habits.length;
+if(!U.msg||Date.now()-(U.mt||0)>30000)say();
+const days="MTWTFSS".split("").map((l,i)=>{const x=add(m,i),r=dayRate(x);return `<div class="day ${x==d?"on":""} ${r===1?"ok":""}" data-a="sel" data-d="${x}">${l}<b>${D(x).getDate()}</b></div>`}).join("");
+const chip=(k,l)=>`<button class="chip ${U.flt==k?"on":""}" data-a="flt" data-k="${esc(k)}">${esc(l)}</button>`,lv=lvl(c.xp);
+return `<div class="row"><div><h1>${d==T?"Today":D(d).toLocaleDateString(undefined,{weekday:"long"})}</h1><small>${D(d).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</small></div><span class="sp"></span><span class="lvl">⚔️ LV ${lv} ${LT(lv)} · ${c.xp} XP</span><button class="chip" data-a="settings">⚙${window.SYNC?" "+SYNC.icon():""}</button></div>
+<div class="bar"><i style="width:${c.xp%100}%"></i></div><small>${c.xp%100}/100 XP to next level</small>
+<div class="row" style="margin-top:8px"><button class="chip" data-a="wk" data-n="-7">‹</button><div class="week sp">${days}</div><button class="chip" data-a="wk" data-n="7">›</button></div>
+<div class="sys" data-a="say"><small>◉ THE SYSTEM</small><p>${esc(U.msg)}</p></div>
+<div class="ring">${ring(T2.pct/100,"var(--ac)")}<div><b style="font-size:18px">${dn} of ${T2.tot} daily habits done</b><br><small>${T2.pct}% of today’s progress · ${T2.part} in progress${T2.wt?`<br>Weekly goals: ${T2.wm} of ${T2.wt} met this week`:""}</small></div></div>
+<div class="chips">${chip("all","All")}${chip("daily","Daily")}${chip("weekly","Weekly")}${labels.map(l=>chip(l,"#"+l)).join("")}</div>
+<div id="list">${list.map(hcard).join("")||`<div class="card mut">Nothing here. Hit + to add a habit.</div>`}</div><small>Drag a card (mouse) or the ⋮⋮ grip (touch) to reorder · tap a name to edit</small><button class="fab" data-a="edit">+</button>`}
+function vLog(){const ls=[...S.logs].sort((a,b)=>b.t-a.t||(a.d<b.d?1:-1)).slice(0,120);
+return `<h1>Activity log</h1><small>Remove an entry and the XP and achievements it earned are revoked.</small><div class="card">${ls.map(l=>{const h=H(l.h);return h?`<div class="lg"><div class="sp"><b>${esc(h.emoji)} ${esc(h.name)}</b><br><small>${l.d}${l.note?" · "+esc(l.note):""}</small></div><b>${l.a>0?"+":""}${l.a}${h.unit?" "+esc(h.unit):""}</b><button class="q n" data-a="rmlog" data-id="${l.id}">✕</button></div>`:""}).join("")||`<p class="mut">Nothing logged yet. The System is judging you quietly.</p>`}</div>`}
+function vTrophies(){const c=calc(),a=[...c.ach].sort((x,y)=>x.date<y.date?1:-1);
+return `<h1>Trophies</h1><div class="card"><small>Total XP</small><div class="big">${c.xp}</div><small>${a.length} achievements · Level ${lvl(c.xp)} ${LT(lvl(c.xp))}</small></div><div class="card">${a.map(x=>`<div class="lg"><span style="font-size:26px">${x.icon}</span><div><b>${esc(x.title)}</b><br><small>${esc(x.desc)} · ${x.date}</small></div></div>`).join("")||`<p class="mut">Trophy case empty. Go earn something shiny.</p>`}</div>
+<div class="card"><small>Streak bonuses (paid once per habit)</small><p>${MI.map((n,i)=>`${n}d +${MB[i]}`).join(" · ")}</p><small>Weekly habits: ${MW.map((n,i)=>`${n}wk +${MB[i]}`).join(" · ")} · Perfect day +25 XP · Weekly habits: half XP for every day you log them, double XP when the weekly goal is met</small></div>`}
+function revText(){const m=mon(T),hs=S.habits,r=hs.length?hs.reduce((s,h)=>s+Math.min(1,wsum(h,m)/h.wk),0)/hs.length:0,hit=hs.filter(h=>wsum(h,m)>=h.wk).length;
+return [`${Math.round(r*100)}% of weekly targets, ${hit} of ${hs.length} habits fully hit. `+(r>=.8?pick(["Disgustingly competent. The audience is slightly less bored.","Strong week. I’d clap, but I’m a floating menace with no hands."]):r>=.4?pick(["Mediocre, but with momentum. Find what tripped you and make next week harder to fuck up.","Half-assed, honestly, but half beats zero. Tighten up."]):pick(["A rough week is information, not a verdict, you beautiful trainwreck. Shrink the next step and get back in the dungeon.","That was grim. Pick the smallest action tomorrow and do it before you think."])),
+`New week, same dungeon. ${hs.length} habits on the board. Start with the smallest action, log it, and let momentum build. I’ll be watching. Obviously.`]}
+function vReports(){const N=U.rng,days=Array.from({length:N},(_,i)=>add(T,i-N+1)),bw=300/N,rs=days.map(dayRate),vv=rs.filter(x=>x!=null),avg=vv.length?vv.reduce((x,y)=>x+y,0)/vv.length:0;
+const bars=rs.map((r,i)=>`<rect x="${i*bw+1}" y="${80-(r||0)*80}" width="${Math.max(bw-2,1)}" height="${(r||0)*80}" rx="2" fill="var(--ac)" opacity="${r==null?.15:1}"/>`).join("");
+const rows=S.habits.map(h=>{const w=h.sched=="weekly",live=days.filter(d=>d>=st(h));let sc=0;live.forEach(d=>{sc+=w?amt(h,d):(met(h,d)?1:0)});const need=w?h.wk*N/7:live.length,p=need?Math.min(1,sc/need):0;
+const heat=days.slice(-28).map(d=>`<i style="background:${h.color};opacity:${(w?amt(h,d)>0:met(h,d))?1:.15}"></i>`).join("");
+return `<div class="card"><div class="row"><span>${esc(h.emoji)}</span><b class="sp">${esc(h.name)}</b><b>${Math.round(p*100)}%</b></div><small>${esc(h.label||"No label")} · ${h.sched} · streak ${streak(h)}</small><div class="heat">${heat}</div></div>`}).join(""),rv=revText();
+return `<h1>Reports</h1><div class="chips">${[7,30,90].map(n=>`<button class="chip ${U.rng==n?"on":""}" data-a="rng" data-n="${n}">${n} days</button>`).join("")}</div>
+<div class="card"><small>Daily habit completion</small><div class="big">${Math.round(avg*100)}%</div><svg viewBox="0 0 300 80" width="100%">${bars}</svg></div>
+<div class="sys"><small>◉ SUNDAY EVALUATION (WEEK OF ${mon(T)})</small><p>${esc(rv[0])}</p><small style="display:block;margin-top:10px">◉ MONDAY KICKOFF</small><p>${esc(rv[1])}</p></div>${rows}`}
+const ms=d=>{const x=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;return x?`${x}d ${h}h`:`${h}h ${m}m`};
+function vQuit(){const now=Date.now(),cards=S.quits.map(q=>{const el=now-q.t,dd=el/864e5,nx=QM.find(x=>x>dd),best=Math.max(q.best||0,el),sl=(q.slips||[]).length;
+return `<div class="card"><div class="row"><div class="ic" style="background:#e7433c33">${esc(q.emoji)}</div><div class="sp"><b>Quit ${esc(q.name)}</b><br><small>${sl} slip${sl==1?"":"s"} · best run ${ms(best)}</small></div><button class="q" data-a="qform" data-id="${q.id}">Edit</button></div>
+<div class="big">${ms(el)}</div><small>${q.cost?`💰 $${money(q).toFixed(2)} saved · `:""}${nx?`next milestone: ${nx} day${nx>1?"s":""}`:"all milestones cleared"}</small><div class="bar"><i style="width:${nx?Math.min(100,dd/nx*100):100}%"></i></div>
+<p class="mut">${dd<1?L.q[0]:dd<3?L.q[1]:dd<30?L.q[2]:L.q[3]}</p><div class="row"><button class="btn r" data-a="qslip" data-id="${q.id}">Record a slip</button><button class="btn g" data-a="qdel" data-id="${q.id}">Remove</button></div></div>`}).join("");
+return `<h1>Quit</h1>${cards||`<div class="card mut">Nothing to quit yet. Ambition is a trap, but add one anyway.</div>`}<button class="btn" data-a="qform">+ Quit something</button>`}
+function vWeight(){const w=S.weight,e=[...w.entries].sort((a,b)=>a.d<b.d?-1:1),cur=e.length?e[e.length-1].v:null,u=w.unit;let prog="",chart="";
+if(w.start&&w.goal&&cur!=null){const p=wprog();prog=`<div class="bar"><i style="width:${p*100}%"></i></div><small>${Math.round(p*100)}% of the way · ${Math.abs(cur-w.goal).toFixed(1)} ${u} to go</small>`}
+if(e.length>1){const v=e.map(x=>x.v).concat(w.goal?[w.goal]:[]),lo=Math.min(...v)-2,hi=Math.max(...v)+2,Y=x=>120-(x-lo)/(hi-lo)*110,X=i=>10+i/(e.length-1)*300;
+chart=`<svg viewBox="0 0 320 130" width="100%">${w.goal?`<line x1="10" x2="310" y1="${Y(w.goal)}" y2="${Y(w.goal)}" stroke="#2ecc71" stroke-dasharray="5 4"/>`:""}<polyline fill="none" stroke="var(--ac)" stroke-width="3" points="${e.map((x,i)=>X(i)+","+Y(x.v)).join(" ")}"/>${e.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v)}" r="3.5" fill="var(--ac)"/>`).join("")}</svg>`}
+return `<h1>Body weight</h1><div class="card"><small>Latest</small><div class="big">${cur!=null?cur+" "+u:"—"}</div><small>${w.start?`Start ${w.start}`:"No start set"} · ${w.goal?`Goal ${w.goal} ${u}`:"No goal set"}</small>${prog}${chart}</div>
+<div class="card"><b>Log a weigh-in (${U.sel})</b><input id="wl" type="number" step="0.1" placeholder="Weight in ${u}"><div class="row"><button class="btn" data-a="wlog">Log it</button><button class="btn g" data-a="wform">Set goal</button></div></div>
+${e.slice(-6).reverse().map(x=>`<div class="card row"><span class="sp">${x.d}</span><b>${x.v} ${u}</b><button class="q n" data-a="wdel" data-d="${x.d}">✕</button></div>`).join("")}`}
+function render(){const v={today:vToday,log:vLog,reports:vReports,trophies:vTrophies,quit:vQuit,weight:vWeight}[U.tab]();
+$("#app").innerHTML=v+`<div class="nav">${[["today","✅","Today"],["log","📜","Log"],["reports","📊","Reports"],["trophies","🏆","Trophies"],["quit","🚭","Quit"],["weight","⚖️","Weight"]].map(([k,i,l])=>`<button class="${U.tab==k?"on":""}" data-a="tab" data-k="${k}"><span>${i}</span>${l}</button>`).join("")}</div>`}
+/* ---- modals ---- */
+const modal=h=>{$("#modal").innerHTML="<div>"+h+"</div>";$("#modal").classList.add("open")};let CB=null,EC=COL[0];
+const ask=(t,f)=>{CB=f;modal(`<h1>Sure?</h1><p>${t}</p><div class="row"><button class="btn r" data-a="yes">Confirm</button><button class="btn g" data-a="close">Cancel</button></div>`)};
+function edit(id){const h=id?H(id):{name:"",emoji:"✨",color:COL[0],label:"",sched:"daily",type:"check",unit:"",target:1,wk:7,xp:10,quick:[]};EC=h.color;const labs=[...new Set(S.habits.map(x=>x.label).filter(Boolean))],o=(v,t,s)=>`<option value="${v}" ${s==v?"selected":""}>${t}</option>`;
+modal(`<h1>${id?"Edit habit":"New habit"}</h1><label>Name</label><input id="fn" value="${esc(h.name)}"><label>Emoji</label><input id="fe" value="${esc(h.emoji)}"><label>Label</label><input id="fl" list="ll" value="${esc(h.label)}"><datalist id="ll">${labs.map(l=>`<option value="${esc(l)}">`).join("")}</datalist>
+<label>Color</label><div class="sw">${COL.map(c=>`<i data-a="col" data-c="${c}" class="${c==EC?"on":""}" style="background:${c}"></i>`).join("")}</div>
+<label>Schedule</label><select id="ff">${o("daily","Daily habit",h.sched)}${o("weekly","Weekly habit",h.sched)}</select><label>Tracking</label><select id="fc">${o("check","Check-off",h.type)}${o("counter","Counter (amount + unit)",h.type)}</select>
+<label>Unit (oz, pages, min, mi…)</label><input id="fu" value="${esc(h.unit)}"><label>Daily target (counter, daily habits)</label><input id="ft" type="number" min="0.1" step="any" value="${h.target}"><label>Weekly target (check-off: days; counter: total)</label><input id="fw" type="number" min="0.1" step="any" value="${h.wk}">
+<label>XP per target</label><input id="fx" type="number" min="1" max="100" value="${h.xp}"><label>Quick-add amounts (e.g. 8,16,24)</label><input id="fq" value="${h.quick.join(",")}">
+<div class="row"><button class="btn" data-a="save" data-id="${id||""}">Save</button><button class="btn g" data-a="close">Cancel</button>${id?`<span class="sp"></span><button class="btn r" data-a="del" data-id="${id}">Delete</button>`:""}</div>`)}
+function reorder(ids){const m=Object.fromEntries(S.habits.map(h=>[h.id,h]));let i=0;S.habits=S.habits.map(h=>ids.includes(h.id)?m[ids[i++]]:h);save();render()}
+const A={
+tab:a=>{U.tab=a.dataset.k;render()},sel:a=>{U.sel=a.dataset.d;render()},wk:a=>{U.sel=add(U.sel,+a.dataset.n);render()},flt:a=>{U.flt=a.dataset.k;render()},say:()=>{say(1);render()},rng:a=>{U.rng=+a.dataset.n;render()},
+chk:a=>{const h=H(a.dataset.id);amt(h,U.sel)?mut(()=>S.logs=S.logs.filter(l=>!(l.h==h.id&&l.d==U.sel))):addLog(h,U.sel,1)},
+qa:a=>addLog(H(a.dataset.id),U.sel,+a.dataset.n),
+cust:a=>{const h=H(a.dataset.id);modal(`<h1>Log ${esc(h.name)}</h1><label>Amount (${esc(h.unit)}; negative to correct)</label><input id="la" type="number" step="any"><label>Note (travel, low energy, great session…)</label><input id="ln"><div class="row"><button class="btn" data-a="dolog" data-id="${h.id}">Log it</button><button class="btn g" data-a="close">Cancel</button></div>`)},
+dolog:a=>{const n=+$("#la").value,t=$("#ln").value.trim();A.close();addLog(H(a.dataset.id),U.sel,n,t)},
+rmlog:a=>ask("Remove this entry? Any XP and achievements it earned get revoked.",()=>mut(()=>S.logs=S.logs.filter(l=>l.id!=a.dataset.id))),
+edit:a=>edit(a.dataset.id),close:()=>$("#modal").classList.remove("open"),yes:()=>{const f=CB;A.close();f&&f()},
+col:a=>{EC=a.dataset.c;document.querySelectorAll(".sw i").forEach(i=>i.classList.toggle("on",i.dataset.c==EC))},
+save:a=>{const n=$("#fn").value.trim();if(!n)return;const ck=$("#fc").value=="check",o={name:n,emoji:$("#fe").value||"✨",color:EC,label:$("#fl").value.trim(),sched:$("#ff").value,type:$("#fc").value,unit:$("#fu").value.trim(),target:ck?1:Math.max(.1,+$("#ft").value||1),wk:Math.max(.1,+$("#fw").value||1),xp:Math.max(1,Math.min(100,+$("#fx").value||10)),quick:$("#fq").value.split(",").map(Number).filter(x=>x>0).slice(0,5)};if(!ck&&!o.quick.length)o.quick=dq(o.target);
+if(a.dataset.id)Object.assign(H(a.dataset.id),o);else S.habits.push({id:"h"+uid(),made:T,...o});U.msg=null;save();A.close();render()},
+del:a=>ask("Delete this habit? Its log entries go with it, and so do the rewards they earned.",()=>mut(()=>{S.habits=S.habits.filter(x=>x.id!=a.dataset.id);S.logs=S.logs.filter(l=>l.h!=a.dataset.id)})),
+qform:a=>{const q=a.dataset.id?S.quits.find(x=>x.id==a.dataset.id):{name:"",emoji:"🚭",t:Date.now(),cost:0,per:"day"};
+modal(`<h1>${a.dataset.id?"Edit":"New"} quit goal</h1><label>What are you quitting?</label><input id="qn" value="${esc(q.name)}"><label>Emoji</label><input id="qe" value="${esc(q.emoji)}"><label>Quit date</label><input id="qd" type="date" value="${dk(new Date(q.t))}"><label>Money avoided ($)</label><input id="qc" type="number" min="0" step="0.01" value="${q.cost||0}"><label>Per</label><select id="qp">${["day","week","month"].map(p=>`<option ${q.per==p?"selected":""}>${p}</option>`).join("")}</select><div class="row"><button class="btn" data-a="qsave" data-id="${a.dataset.id||""}">Save</button><button class="btn g" data-a="close">Cancel</button></div>`)},
+qsave:a=>{const n=$("#qn").value.trim();if(!n)return;const d=$("#qd").value||T,t=d==T?Date.now():D(d).getTime(),o={name:n,emoji:$("#qe").value||"🚭",t,cost:+$("#qc").value||0,per:$("#qp").value};
+mut(()=>{if(a.dataset.id)Object.assign(S.quits.find(x=>x.id==a.dataset.id),o);else S.quits.push({id:"q"+uid(),slips:[],best:0,...o})});A.close()},
+qslip:a=>ask("A slip resets the clean-time clock but keeps your history, best run, and slip count.",()=>{const q=S.quits.find(x=>x.id==a.dataset.id);mut(()=>{q.best=Math.max(q.best||0,Date.now()-q.t);q.slips.push({t:Date.now(),prev:q.t});q.t=Date.now()});toast("Back To Zero",pick(L.slip),"💀")}),
+qdel:a=>ask("Remove this quit goal and its history?",()=>mut(()=>S.quits=S.quits.filter(x=>x.id!=a.dataset.id))),
+wform:()=>{const w=S.weight;modal(`<h1>Weight goal</h1><label>Unit (entries convert automatically)</label><select id="wu"><option ${w.unit=="lb"?"selected":""}>lb</option><option ${w.unit=="kg"?"selected":""}>kg</option></select><label>Starting weight</label><input id="ws" type="number" step="0.1" value="${w.start||""}"><label>Goal weight</label><input id="wg" type="number" step="0.1" value="${w.goal||""}"><div class="row"><button class="btn" data-a="wsave">Save</button><button class="btn g" data-a="close">Cancel</button></div>`)},
+wsave:()=>{const w=S.weight,u=$("#wu").value,s=+$("#ws").value,g=+$("#wg").value;if(s<=0||g<=0||s==g){toast("Hold On","Pick two different, real numbers, genius.","⚠️");return}
+mut(()=>{if(u!=w.unit){const f=u=="kg"?.45359237:1/.45359237;w.entries=w.entries.map(e=>({...e,v:Math.round(e.v*f*10)/10}))}w.unit=u;w.start=s;w.goal=g;if(!w.entries.length)w.entries.push({d:T,v:s})});A.close()},
+wlog:()=>{const v=+$("#wl").value;if(v<=0)return;const w=S.weight,e=[...w.entries].sort((a,b)=>a.d<b.d?-1:1),prev=e.length?e[e.length-1].v:w.start;
+mut(()=>{if(!w.start)w.start=v;w.entries=w.entries.filter(x=>x.d!=U.sel);w.entries.push({d:U.sel,v})});if(prev!=null&&w.goal){const good=w.goal<w.start?v<=prev:v>=prev;toast(good?"Right Direction":"Wrong Direction, Champ",pick(good?L.dn:L.up),good?"📉":"🍔")}},
+wdel:a=>mut(()=>S.weight.entries=S.weight.entries.filter(x=>x.d!=a.dataset.d)),
+settings:()=>modal(`<h1>Settings</h1>${window.SYNC?SYNC.panel():""}<div class="row wrap"><button class="btn g" data-a="undo">Undo last entry</button><button class="btn g" data-a="exp">Export backup</button><button class="btn g" data-a="imp">Import backup</button></div><p class="mut" style="margin-top:14px">Reset progress keeps your habits and wipes logs, quits and weight. Factory reset deletes everything.</p><div class="row wrap"><button class="btn r" data-a="rst" data-n="0">Reset progress</button><button class="btn r" data-a="rst" data-n="1">Factory reset</button><button class="btn g" data-a="close">Close</button></div>`),
+undo:()=>{const l=[...S.logs].sort((a,b)=>b.t-a.t)[0];A.close();l?A.rmlog({dataset:{id:l.id}}):toast("Nothing To Undo","You haven’t done anything yet. Shocking.","🤷")},
+exp:()=>{modal(`<h1>Backup</h1><p class="mut">Select all, copy, and paste it into a file or note.</p><textarea id="bx" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn" data-a="close">Done</button>`);$("#bx").select()},
+imp:()=>modal(`<h1>Import backup</h1><p class="mut">Paste a backup. It replaces your current data.</p><textarea id="bx"></textarea><div class="row"><button class="btn" data-a="doimp">Restore</button><button class="btn g" data-a="close">Cancel</button></div>`),
+doimp:()=>{try{const v=JSON.parse($("#bx").value);if(!Array.isArray(v.habits)||!Array.isArray(v.logs)||!Array.isArray(v.quits)||!v.weight)throw 0;S=v;save();A.close();render();toast("Restored","Backup loaded. Try not to lose it again.","💾")}catch(e){toast("Invalid Backup","That isn’t one of mine.","⚠️")}},
+rst:a=>ask(a.dataset.n=="1"?"Delete everything, including your habits?":"Wipe logs, quits and weight? Habits stay.",()=>{const h=S.habits;S=fresh();if(a.dataset.n!="1")S.habits=h;else S.habits=[];save();U.msg=null;render()})};
+document.addEventListener("click",e=>{if(U.dragged)return;if(e.target.id=="modal")return A.close();const a=e.target.closest("[data-a]");if(a)(A[a.dataset.a]||(window.SYNC&&SYNC.acts[a.dataset.a]))?.(a)});
+/* whole-card drag with a mouse; the grip handles touch so scrolling still works */
+document.addEventListener("pointerdown",e=>{const c=e.target.closest(".hc");if(!c||e.button)return;const g=e.target.closest(".grip");if(!g&&(e.pointerType!="mouse"||e.target.closest("button,input,select,textarea")))return;
+const list=c.parentNode,x0=e.clientX,y0=e.clientY;let on=false;
+const mv=ev=>{if(!on){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;on=true;c.classList.add("drag");document.body.style.userSelect="none"}
+const o=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".hc");if(o&&o!==c&&o.parentNode===list){const r=o.getBoundingClientRect();list.insertBefore(c,ev.clientY<r.top+r.height/2?o:o.nextSibling)}};
+const up=()=>{["pointermove","pointerup","pointercancel"].forEach((t,i)=>document.removeEventListener(t,[mv,up,up][i]));document.body.style.userSelect="";if(on){c.classList.remove("drag");U.dragged=true;setTimeout(()=>U.dragged=false,60);reorder([...list.children].map(x=>x.dataset.id))}};
+document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
+setInterval(()=>{if(U.tab=="quit"&&!$("#modal").classList.contains("open"))render()},60000);
+render();
+window.SYNC&&SYNC.init();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
